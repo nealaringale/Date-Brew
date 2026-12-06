@@ -373,3 +373,10 @@ h1 { margin: 11px 0 8px; color: #27342c; font-family: Georgia, "Times New Roman"
   .age-gate-card { padding: 25px 21px; border-radius: 18px; }
   .age-gate-card h2 { font-size: 27px; }
 }
+
+.footer-links { display: flex; flex-wrap: wrap; gap: 14px; }
+.footer-links a { color: #8f988e; font-size: 9px; text-decoration: none; }
+.footer-links a:hover { color: var(--green); text-decoration: underline; }
+@media (max-width: 600px) {
+  .footer-links { gap: 12px; }
+}
