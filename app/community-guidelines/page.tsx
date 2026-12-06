@@ -1,4 +1,5 @@
 import Link from "next/link";
+import "../policy.css";
 
 export const metadata = {
   title: "Community Guidelines | DateBrew",
