@@ -11,7 +11,7 @@ if (!keystoreBase64 || !storePassword || !keyAlias || !keyPassword) {
   throw new Error("Missing one or more DateBrew Android signing secrets.");
 }
 if (!fs.existsSync(gradlePath)) {
-  throw new Error(\`Could not find Android Gradle file: \${gradlePath}\`);
+  throw new Error("Could not find Android Gradle file: " + gradlePath);
 }
 
 const keystorePath = path.resolve("android/app/datebrew-upload-key.jks");
@@ -20,30 +20,34 @@ fs.writeFileSync(keystorePath, Buffer.from(keystoreBase64, "base64"));
 let gradle = fs.readFileSync(gradlePath, "utf8");
 
 if (!gradle.includes("signingConfigs {")) {
-  const signingBlock = \`
-    signingConfigs {
-        release {
-            storeFile file("datebrew-upload-key.jks")
-            storePassword System.getenv("DATEBREW_KEYSTORE_PASSWORD")
-            keyAlias System.getenv("DATEBREW_KEY_ALIAS")
-            keyPassword System.getenv("DATEBREW_KEY_PASSWORD")
-        }
-    }
-\`;
-  if (!/android\s*\{/.test(gradle)) {
+  const signingBlock = [
+    "    signingConfigs {",
+    "        release {",
+    '            storeFile file("datebrew-upload-key.jks")',
+    '            storePassword System.getenv("DATEBREW_KEYSTORE_PASSWORD")',
+    '            keyAlias System.getenv("DATEBREW_KEY_ALIAS")',
+    '            keyPassword System.getenv("DATEBREW_KEY_PASSWORD")',
+    "        }",
+    "    }",
+    ""
+  ].join("\n");
+  if (!gradle.includes("android {")) {
     throw new Error("Could not locate the android block in android/app/build.gradle.");
   }
-  gradle = gradle.replace(/android\s*\{/, (match) => match + signingBlock);
+  gradle = gradle.replace("android {", "android {" + "\n" + signingBlock);
 }
 
-if (!/buildTypes\s*\{[\s\S]*?release\s*\{/.test(gradle)) {
+const buildTypesStart = gradle.indexOf("buildTypes {");
+const releaseStart = buildTypesStart >= 0 ? gradle.indexOf("release {", buildTypesStart) : -1;
+if (buildTypesStart < 0 || releaseStart < 0) {
   throw new Error("Could not locate the release build type in android/app/build.gradle.");
 }
-if (!/release\s*\{[\s\S]*?signingConfig\s+signingConfigs\.release/.test(gradle)) {
-  gradle = gradle.replace(
-    /(buildTypes\s*\{\s*release\s*\{)/,
-    "$1\n            signingConfig signingConfigs.release"
-  );
+
+if (!gradle.includes("signingConfig signingConfigs.release")) {
+  const insertionPoint = releaseStart + "release {".length;
+  gradle = gradle.slice(0, insertionPoint)
+    + "\n            signingConfig signingConfigs.release"
+    + gradle.slice(insertionPoint);
 }
 
 fs.writeFileSync(gradlePath, gradle, "utf8");
