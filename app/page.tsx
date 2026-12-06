@@ -520,7 +520,11 @@ export default function HomePage() {
 
           <footer className="page-footer">
             <span>Made with a little extra ☕ in India</span>
-            <span>Be kind. Be curious. Be you.</span>
+            <div className="footer-links">
+              <a href="/privacy">Privacy</a>
+              <a href="/terms">Terms</a>
+              <a href="/community-guidelines">Safety &amp; guidelines</a>
+            </div>
           </footer>
         </div>
       </section>
