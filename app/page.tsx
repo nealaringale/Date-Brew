@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type MouseEvent } from "react";
+import { useEffect, useMemo, useState, type MouseEvent } from "react";
 
 type View = "discover" | "likes" | "matches" | "messages";
 type City = "Pune" | "Nashik";
@@ -240,16 +240,67 @@ export default function HomePage() {
   const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [chatMessages, setChatMessages] = useState<Record<string, string[]>>({});
+  const [blockedIds, setBlockedIds] = useState<string[]>([]);
+  const [ageGateReady, setAgeGateReady] = useState(false);
+  const [ageConfirmed, setAgeConfirmed] = useState(false);
+  const [birthDate, setBirthDate] = useState("");
+  const [ageError, setAgeError] = useState("");
+
+  useEffect(() => {
+    try {
+      setAgeConfirmed(window.localStorage.getItem("datebrew:adult-confirmed") === "yes");
+    } catch {
+      setAgeConfirmed(false);
+    } finally {
+      setAgeGateReady(true);
+    }
+  }, []);
+
+  function confirmAdultStatus() {
+    if (!birthDate) {
+      setAgeError("Enter your date of birth to continue.");
+      return;
+    }
+    const date = new Date(`${birthDate}T00:00:00`);
+    if (Number.isNaN(date.getTime()) || date > new Date()) {
+      setAgeError("Enter a valid date of birth.");
+      return;
+    }
+    const today = new Date();
+    let age = today.getFullYear() - date.getFullYear();
+    const monthDifference = today.getMonth() - date.getMonth();
+    if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < date.getDate())) age -= 1;
+    if (age < 18) {
+      setAgeError("DateBrew is currently available to adults aged 18 and over.");
+      return;
+    }
+    try {
+      window.localStorage.setItem("datebrew:adult-confirmed", "yes");
+    } catch {
+      setAgeError("We could not save your age confirmation on this device. Please enable site storage.");
+      return;
+    }
+    setAgeConfirmed(true);
+    setAgeError("");
+  }
+
+  function blockPreviewProfile(profile: Profile) {
+    setBlockedIds((current) => current.includes(profile.id) ? current : [...current, profile.id]);
+    setLikedIds((current) => current.filter((id) => id !== profile.id));
+    setMatchedIds((current) => current.filter((id) => id !== profile.id));
+    setSelectedProfile(null);
+    showNotice(`${profile.name} has been hidden in this preview on this device.`);
+  }
 
   const visibleProfiles = useMemo(() => {
     return profiles.filter((profile) => {
-      const cityMatch = profile.city === city;
+      const cityMatch = profile.city === city && !blockedIds.includes(profile.id);
       const searchText = `${profile.name} ${profile.role} ${profile.tags.join(" ")}`.toLowerCase();
       const searchMatch = searchText.includes(query.toLowerCase().trim());
       const filterMatch = filter !== "New here" || ["aanya", "riya", "tara"].includes(profile.id);
       return cityMatch && searchMatch && filterMatch;
     });
-  }, [city, filter, query]);
+  }, [blockedIds, city, filter, query]);
 
   const likedProfiles = profiles.filter((profile) => likedIds.includes(profile.id));
   const matchedProfiles = profiles.filter((profile) => matchedIds.includes(profile.id));
@@ -332,7 +383,7 @@ export default function HomePage() {
             <Icon name="chevron" size={14} />
           </div>
           <div className="topbar-right">
-            <span className="safe-chip"><span /> 21+ community</span>
+            <span className="safe-chip"><span /> Adults 18+</span>
             <button className="top-icon-button" onClick={() => showNotice("You're all caught up. Enjoy your day!") } aria-label="Notifications">
               <Icon name="sparkles" size={18} />
             </button>
@@ -373,8 +424,12 @@ export default function HomePage() {
                 </label>
               </div>
               <div className="results-line">
-                <span><strong>{visibleProfiles.length}</strong> people around {city}</span>
+                <span><strong>{visibleProfiles.length}</strong> preview profiles in {city}</span>
                 <button onClick={() => { setQuery(""); setFilter("For you"); }} className="reset-filters"><Icon name="sliders" size={14} /> Reset filters</button>
+              </div>
+              <div className="demo-disclaimer">
+                <Icon name="shield" size={13} />
+                <span>Preview build: these are sample profiles, not real DateBrew members.</span>
               </div>
               {visibleProfiles.length > 0 ? (
                 <div className="profiles-grid">
@@ -483,10 +538,49 @@ export default function HomePage() {
               <p className="modal-bio">{selectedProfile.bio}</p>
               <div className="modal-tags">{selectedProfile.tags.map((tag) => <span className="interest-tag" key={tag}>{tag}</span>)}</div>
               <div className="modal-actions">
-                <button className="secondary-button" onClick={() => showNotice("Profile shared — coming soon!")}>Share profile</button>
+                <button className="secondary-button" onClick={() => blockPreviewProfile(selectedProfile)}><Icon name="shield" size={15} /> Hide profile</button>
                 <button className="primary-button" onClick={() => likeProfile(selectedProfile)}><Icon name="heart" size={17} /> Send a like</button>
               </div>
+              <p className="preview-safety-note">This preview action only hides sample data on this device. Real-user reporting and blocking must be connected before public dating use.</p>
             </div>
+          </section>
+        </div>
+      )}
+
+      <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
+        {navItems.map((item) => (
+          <button
+            key={item.id}
+            className={`mobile-nav-item ${activeView === item.id ? "active" : ""}`}
+            onClick={() => setActiveView(item.id)}
+            aria-current={activeView === item.id ? "page" : undefined}
+          >
+            <span className="mobile-nav-icon"><Icon name={item.icon} size={19} /></span>
+            <span>{item.id === "likes" ? "Likes" : item.label}</span>
+            {item.id === "likes" && likedIds.length > 0 && <i className="mobile-nav-count">{likedIds.length}</i>}
+          </button>
+        ))}
+      </nav>
+
+      {ageGateReady && !ageConfirmed && (
+        <div className="age-gate-backdrop">
+          <section className="age-gate-card" role="dialog" aria-modal="true" aria-labelledby="age-gate-title">
+            <div className="age-gate-mark"><Icon name="coffee" size={25} /></div>
+            <span className="age-gate-eyebrow">A SPACE FOR ADULT CONNECTIONS</span>
+            <h2 id="age-gate-title">Before we brew something good…</h2>
+            <p>DateBrew is intended for adults aged 18 and over. Enter your date of birth to continue. Your birth date is checked on this device and is not saved by this preview.</p>
+            <label className="birthdate-label" htmlFor="datebrew-birthdate">DATE OF BIRTH</label>
+            <input
+              id="datebrew-birthdate"
+              className="birthdate-input"
+              type="date"
+              value={birthDate}
+              max={new Date().toISOString().slice(0, 10)}
+              onChange={(event) => { setBirthDate(event.target.value); setAgeError(""); }}
+            />
+            {ageError && <p className="age-error" role="alert">{ageError}</p>}
+            <button className="primary-button age-continue" onClick={confirmAdultStatus}>Continue as an adult <Icon name="arrow" size={16} /></button>
+            <span className="age-gate-foot"><Icon name="shield" size={13} /> Adults only · Be kind · Stay safe</span>
           </section>
         </div>
       )}
