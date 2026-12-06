@@ -1,10 +1,27 @@
 "use client";
 
-import { useEffect, useMemo, useState, type MouseEvent } from "react";
+import { useMemo, useState, useSyncExternalStore, type MouseEvent } from "react";
 
 type View = "discover" | "likes" | "matches" | "messages";
 type City = "Pune" | "Nashik";
 type Filter = "For you" | "Nearby" | "New here";
+
+function subscribeToAgeConfirmation(onChange: () => void) {
+  window.addEventListener("datebrew:age-confirmed", onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener("datebrew:age-confirmed", onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+function getAgeConfirmationSnapshot() {
+  try {
+    return window.localStorage.getItem("datebrew:adult-confirmed") === "yes";
+  } catch {
+    return false;
+  }
+}
 
 type Profile = {
   id: string;
@@ -241,20 +258,13 @@ export default function HomePage() {
   const [draft, setDraft] = useState("");
   const [chatMessages, setChatMessages] = useState<Record<string, string[]>>({});
   const [blockedIds, setBlockedIds] = useState<string[]>([]);
-  const [ageGateReady, setAgeGateReady] = useState(false);
-  const [ageConfirmed, setAgeConfirmed] = useState(false);
+  const ageConfirmed = useSyncExternalStore(
+    subscribeToAgeConfirmation,
+    getAgeConfirmationSnapshot,
+    () => false
+  );
   const [birthDate, setBirthDate] = useState("");
   const [ageError, setAgeError] = useState("");
-
-  useEffect(() => {
-    try {
-      setAgeConfirmed(window.localStorage.getItem("datebrew:adult-confirmed") === "yes");
-    } catch {
-      setAgeConfirmed(false);
-    } finally {
-      setAgeGateReady(true);
-    }
-  }, []);
 
   function confirmAdultStatus() {
     if (!birthDate) {
@@ -280,7 +290,7 @@ export default function HomePage() {
       setAgeError("We could not save your age confirmation on this device. Please enable site storage.");
       return;
     }
-    setAgeConfirmed(true);
+    window.dispatchEvent(new Event("datebrew:age-confirmed"));
     setAgeError("");
   }
 
@@ -566,7 +576,7 @@ export default function HomePage() {
         ))}
       </nav>
 
-      {ageGateReady && !ageConfirmed && (
+      {!ageConfirmed && (
         <div className="age-gate-backdrop">
           <section className="age-gate-card" role="dialog" aria-modal="true" aria-labelledby="age-gate-title">
             <div className="age-gate-mark"><Icon name="coffee" size={25} /></div>
