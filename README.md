@@ -13,6 +13,7 @@ DateBrew is a city-first dating app preview focused on Pune and Nashik.
 - Demo likes, simulated matches, and local chat preview
 - 18+ date-of-birth confirmation screen (a UX gate only; not identity verification)
 - A visible notice that sample profiles are not real DateBrew members
+- Preview privacy notice, terms draft, and community-safety standards draft
 
 ## Tech stack
 
@@ -33,42 +34,49 @@ npm run dev
 
 Open http://localhost:3000.
 
-## Generate the Android project
+## Generate the Android project locally
 
 ```bash
 npm install
 npm run build
 npx cap add android
 npx cap sync android
+node scripts/prepare-android.mjs
 npx cap open android
 ```
 
 Open the generated `android/` folder in Android Studio to run the app on a device or emulator.
 
-The package ID is currently `com.nealaringale.datebrew`. Choose this carefully before the first Play Store release: changing the package ID later means publishing a separate app.
+The package ID is currently `com.nealaringale.datebrew`. Confirm this before the first Play Store release: changing the package ID later means publishing a different app.
 
-## Android CI preview
+## Android GitHub Actions build
 
-The workflow at `.github/workflows/android-build.yml` creates an Android project in GitHub Actions, builds a debug APK and a release AAB, and uploads them as a workflow artifact.
+Run the workflow from **GitHub → Actions → DateBrew Android builds → Run workflow**.
 
-**The release AAB produced by the current workflow is unsigned. It is a build preview, not ready for Play Console upload.** Configure a private upload key and signing secrets before creating a Play-ready AAB. Never commit a keystore or passwords to this repository.
+- A debug APK is built and uploaded as a workflow artifact.
+- A signed release AAB is built only when all four upload-signing secrets have been configured.
+- Without signing secrets, the workflow deliberately does not create a release AAB.
+- The artifact is not uploaded to Play Console automatically.
 
-The Android build should target Android 16 / API 36 or higher for new Google Play submissions under the current target API requirement.
+See [Android upload-key setup](docs/ANDROID_SIGNING.md) for the steps to create a dedicated DateBrew upload key and add it as GitHub Actions secrets. Keep the original keystore and passwords backed up securely. Never commit them to this repository or reuse an upload key from another app.
 
-## Important: this is not yet a public dating service
+The Android build targets Android 16 / API 36 for new Google Play submissions under the current requirement.
 
-The people shown in the app are demo profiles. Likes, matches, and messages are local demo state and do not reach another person. The current project has no production authentication, database, profile uploads, real-time messaging, report/moderation service, or verified age process.
+## Important: not yet a public dating service
 
-Before a public dating release, add and test:
+The people shown in the app are sample profiles. Likes, matches, and messages are local demo state and do not reach another person. The current project has no production authentication, database, profile uploads, real-time messaging, report/moderation service, or verified age process.
+
+**Do not publish this preview as a functioning dating service yet.** Before a public dating release, add and test:
+
 1. Real user registration, login, profile ownership, and account deletion.
-2. A production database and APIs for profiles, likes, matches, and messaging.
-3. Working report and block controls, content moderation, and an abuse-response workflow.
-4. Child Safety Standards, a published child-safety point of contact, and an in-app feedback mechanism.
+2. A production database and APIs for profiles, preferences, likes, matches, and messaging.
+3. Clearly labelled, working in-app reporting and blocking for both users and content, with a staffed moderation process.
+4. Published Child Safety Standards, an in-app feedback mechanism, and a named child-safety point of contact.
 5. Google Play's Restrict Minor Access functionality for dating apps and the required Play Console declarations.
-6. A final privacy policy that matches the actual production data flows, plus terms and community guidelines.
-7. Secure image uploads, rate limits, spam/abuse protections, and crash reporting.
+6. A final privacy policy that matches the actual production data flows, plus reviewed terms and community guidelines.
+7. Secure image uploads, rate limits, spam/abuse protections, crash reporting, and a way for users to delete their accounts and data.
 
-The DOB screen in this preview is a self-declared age gate only. It does not replace Google Play's required minor-blocking tools or stronger age assurance where required.
+The DOB screen in this preview is a self-declared age gate only. It does not replace Google Play's required minor-blocking tools or stronger age assurance where required. The policy pages in this repository are preview drafts and must not be submitted as final legal documents or compliance evidence.
 
 ## Current routes
 
