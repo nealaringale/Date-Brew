@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "DateBrew — Meet cute, meet local",
   description: "A thoughtful way to meet people nearby. Discover meaningful connections in Pune and Nashik.",
   applicationName: "DateBrew",
+  icons: { icon: "/datebrew-mark.svg" },
   keywords: ["DateBrew", "dating", "Pune", "Nashik", "meet people"],
   openGraph: {
     title: "DateBrew — Meet cute, meet local",
@@ -19,7 +21,7 @@ export const viewport: Viewport = {
   initialScale: 1
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en">
       <body>{children}</body>
