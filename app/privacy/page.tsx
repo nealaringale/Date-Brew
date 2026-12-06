@@ -22,8 +22,8 @@ export default function PrivacyPage() {
       <p>The preview does not provide registration, user profile uploads, location tracking, payments, advertising, analytics, or server-side messaging. Profile photographs are loaded from Unsplash image delivery URLs; when your device requests those images, the image service may receive ordinary request information such as your IP address and browser or device headers.</p>
       <h2>Location</h2>
       <p>The city selector is a local preview setting. The app does not request GPS permission or access your precise location.</p>
-      <h2>Children's privacy</h2>
-      <p>DateBrew is intended for adults aged 18 and over. This preview's date-of-birth screen is self-declared and is not a full age-verification system. The production dating service will use the applicable Google Play minor-restriction tools and age safeguards.</p>
+      <h2>Children&apos;s privacy</h2>
+      <p>DateBrew is intended for adults aged 18 and over. This preview&apos;s date-of-birth screen is self-declared and is not a full age-verification system. The production dating service will use the applicable Google Play minor-restriction tools and age safeguards.</p>
       <h2>Future versions</h2>
       <p>When accounts, messaging, profile uploads, or other online features are introduced, this notice must be updated to describe the real data collected, retention, sharing, deletion, and security practices. Do not use this preview notice as the final production privacy policy.</p>
       <h2>Contact</h2>
