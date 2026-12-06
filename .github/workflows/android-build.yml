@@ -1,0 +1,87 @@
+name: DateBrew Android builds
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "public/**"
+      - "package.json"
+      - "capacitor.config.ts"
+      - "next.config.ts"
+      - "scripts/**"
+      - ".github/workflows/android-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    env:
+      DATEBREW_UPLOAD_KEYSTORE_BASE64: ${{ secrets.DATEBREW_UPLOAD_KEYSTORE_BASE64 }}
+      DATEBREW_KEYSTORE_PASSWORD: ${{ secrets.DATEBREW_KEYSTORE_PASSWORD }}
+      DATEBREW_KEY_ALIAS: ${{ secrets.DATEBREW_KEY_ALIAS }}
+      DATEBREW_KEY_PASSWORD: ${{ secrets.DATEBREW_KEY_PASSWORD }}
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install JavaScript dependencies
+        run: npm install
+
+      - name: Build static web app
+        run: npm run build
+
+      - name: Generate Android project
+        run: |
+          npx cap add android
+          npx cap sync android
+          node scripts/prepare-android.mjs
+
+      - name: Check whether Play signing secrets are configured
+        shell: bash
+        run: |
+          if [[ -n "$DATEBREW_UPLOAD_KEYSTORE_BASE64" && -n "$DATEBREW_KEYSTORE_PASSWORD" && -n "$DATEBREW_KEY_ALIAS" && -n "$DATEBREW_KEY_PASSWORD" ]]; then
+            echo "DATEBREW_SIGNING_ENABLED=true" >> "$GITHUB_ENV"
+          else
+            echo "DATEBREW_SIGNING_ENABLED=false" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Configure Play upload signing
+        if: env.DATEBREW_SIGNING_ENABLED == 'true'
+        run: node scripts/configure-android-signing.mjs
+
+      - name: Build signed release AAB
+        if: env.DATEBREW_SIGNING_ENABLED == 'true'
+        working-directory: android
+        run: ./gradlew bundleRelease
+
+      - name: Upload Android artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: datebrew-android-${{ github.run_number }}
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: warn
+          retention-days: 14
