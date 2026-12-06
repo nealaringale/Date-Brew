@@ -279,3 +279,97 @@ h1 { margin: 11px 0 8px; color: #27342c; font-family: Georgia, "Times New Roman"
   .profile-photo { height: 340px; }
   .filter-tabs button { gap: 4px; padding-inline: 7px; }
 }
+
+
+/* Early-launch mobile and age-gate refinements */
+.demo-disclaimer {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: -3px 0 13px;
+  color: #92988f;
+  font-size: 9px;
+  line-height: 1.45;
+}
+.demo-disclaimer svg { flex: 0 0 auto; color: #7b9981; }
+.preview-safety-note {
+  margin: 12px 0 0;
+  color: #969d95;
+  font-size: 9px;
+  line-height: 1.55;
+}
+.mobile-bottom-nav { display: none; }
+.age-gate-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: 22px;
+  background: rgba(20, 32, 25, .65);
+  backdrop-filter: blur(9px);
+}
+.age-gate-card {
+  width: min(430px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 30px;
+  border: 1px solid #e8e5db;
+  border-radius: 22px;
+  background: #fffefa;
+  box-shadow: 0 25px 90px rgba(10,20,14,.24);
+}
+.age-gate-mark {
+  width: 48px; height: 48px; display: grid; place-items: center;
+  border-radius: 15px; color: white; background: var(--green);
+}
+.age-gate-eyebrow {
+  margin-top: 24px; color: #a08b76; font-size: 9px; font-weight: 850; letter-spacing: 1.35px;
+}
+.age-gate-card h2 {
+  margin: 9px 0 10px; color: #26372c; font-family: Georgia, serif;
+  font-size: 29px; line-height: 1.1; font-weight: 500; letter-spacing: -.6px;
+}
+.age-gate-card > p {
+  margin: 0 0 18px; color: #7d887e; font-size: 11px; line-height: 1.7;
+}
+.birthdate-label { margin-bottom: 7px; color: #758176; font-size: 9px; font-weight: 800; letter-spacing: 1px; }
+.birthdate-input {
+  width: 100%; height: 44px; padding: 0 12px; border: 1px solid #e3e5db;
+  border-radius: 9px; color: #334237; background: #fbfbf7; font-size: 12px;
+}
+.age-error { margin: 8px 0 0 !important; color: #b44c44 !important; font-size: 10px !important; }
+.age-continue { width: 100%; margin-top: 14px; }
+.age-gate-foot {
+  display: flex; align-items: center; gap: 6px; align-self: center;
+  margin-top: 20px; color: #9aa197; font-size: 9px;
+}
+@media (max-width: 600px) {
+  .main-column { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
+  .mobile-bottom-nav {
+    height: calc(64px + env(safe-area-inset-bottom));
+    position: fixed; inset: auto 0 0; z-index: 20;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
+    border-top: 1px solid #e9e6de;
+    background: rgba(255,254,250,.97);
+    backdrop-filter: blur(18px);
+  }
+  .mobile-nav-item {
+    position: relative; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 3px; border: 0; border-radius: 10px;
+    color: #929990; background: transparent; font-size: 8px; font-weight: 650;
+  }
+  .mobile-nav-item.active { color: var(--green); background: #f0f4ee; }
+  .mobile-nav-icon { display: grid; place-items: center; }
+  .mobile-nav-item.active .mobile-nav-icon svg { stroke-width: 2.2; }
+  .mobile-nav-count {
+    position: absolute; top: 2px; left: calc(50% + 7px); min-width: 15px; height: 15px;
+    display: grid; place-items: center; border: 1px solid white; border-radius: 50px;
+    color: white; background: var(--coral); font-size: 8px; font-style: normal;
+  }
+  .age-gate-card { padding: 25px 21px; border-radius: 18px; }
+  .age-gate-card h2 { font-size: 27px; }
+}
