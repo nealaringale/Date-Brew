@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   description: "A thoughtful way to meet people nearby. Discover meaningful connections in Pune and Nashik.",
   applicationName: "DateBrew",
   icons: { icon: "/datebrew-mark.svg" },
+  manifest: "/manifest.webmanifest",
   keywords: ["DateBrew", "dating", "Pune", "Nashik", "meet people"],
   openGraph: {
     title: "DateBrew — Meet cute, meet local",
