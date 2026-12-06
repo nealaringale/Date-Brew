@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type MouseEvent } from "react";
 
 type View = "discover" | "likes" | "matches" | "messages";
 type City = "Pune" | "Nashik";
@@ -174,8 +174,8 @@ function ProfileCard({
 }: {
   profile: Profile;
   onOpen: () => void;
-  onLike: (event: React.MouseEvent<HTMLButtonElement>) => void;
-  onPass: (event: React.MouseEvent<HTMLButtonElement>) => void;
+  onLike: (event: MouseEvent<HTMLButtonElement>) => void;
+  onPass: (event: MouseEvent<HTMLButtonElement>) => void;
   liked: boolean;
 }) {
   return (
