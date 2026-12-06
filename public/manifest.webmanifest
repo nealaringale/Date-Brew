@@ -1,0 +1,18 @@
+{
+  "name": "DateBrew",
+  "short_name": "DateBrew",
+  "description": "Meet cute, meet local.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8f6f1",
+  "theme_color": "#315b49",
+  "icons": [
+    {
+      "src": "/datebrew-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
