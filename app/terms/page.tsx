@@ -17,7 +17,7 @@ export default function TermsPage() {
       <h2>Preview status</h2>
       <p>This build is a demonstration of the DateBrew interface. It does not provide live dating, account registration, verified profiles, real matching, or messages delivered to other users. All displayed profiles are sample content.</p>
       <h2>Eligibility</h2>
-      <p>DateBrew is intended only for people aged 18 or older. The current date-of-birth screen is a self-declared preview gate and does not by itself establish a person's identity or age.</p>
+      <p>DateBrew is intended only for people aged 18 or older. The current date-of-birth screen is a self-declared preview gate and does not by itself establish a person&apos;s identity or age.</p>
       <h2>Acceptable use</h2>
       <p>Do not misuse the preview, attempt to interfere with its operation, or use any future DateBrew service to harass, defraud, exploit, or endanger others.</p>
       <h2>Future live service</h2>
