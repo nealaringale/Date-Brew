@@ -79,10 +79,10 @@ if (fs.existsSync(variablesPath)) {
 }
 
 const finalGradle = fs.readFileSync(gradlePath, "utf8");
-if (!new RegExp('applicationId\\s*["\\']' + packageId + '["\\']').test(finalGradle)) {
+if (!new RegExp("applicationId\\s*[\"']" + packageId + "[\"']").test(finalGradle)) {
   throw new Error("Generated Gradle applicationId is not " + packageId);
 }
-if (!new RegExp('namespace\\s*["\\']' + packageId + '["\\']').test(finalGradle)) {
+if (!new RegExp("namespace\\s*[\"']" + packageId + "[\"']").test(finalGradle)) {
   throw new Error("Generated Gradle namespace is not " + packageId);
 }
 console.log("Android package ID enforced: " + packageId + " | versionCode: " + (1000 + runNumber) + " | versionName: " + pkg.version);

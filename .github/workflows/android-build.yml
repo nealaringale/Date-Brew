@@ -71,8 +71,8 @@ jobs:
 
       - name: Assert Android application ID
         run: |
-          grep -Eq 'namespace[[:space:]]+[\"'\'' ]*com.meridian.datebrew' android/app/build.gradle
-          grep -Eq 'applicationId[[:space:]]+[\"'\'' ]*com.meridian.datebrew' android/app/build.gradle
+          grep -F 'namespace "com.meridian.datebrew"' android/app/build.gradle
+          grep -F 'applicationId "com.meridian.datebrew"' android/app/build.gradle
           echo 'Gradle namespace and applicationId are com.meridian.datebrew.'
 
       - name: Create one-time upload key if repository secrets are not configured
