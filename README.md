@@ -86,3 +86,6 @@ The DOB screen in this preview is a self-declared age gate only. It does not rep
 - `/terms` — terms draft
 
 Start local. Make meeting people feel human. Encourage meaningful conversations over endless swiping.
+
+
+<!-- Android release workflow refresh: 2026-12-07 -->
