@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
-  appId: "com.nealaringale.datebrew",
+  appId: "com.meridian.datebrew",
   appName: "DateBrew",
   webDir: "out",
   android: {
