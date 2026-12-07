@@ -62,6 +62,22 @@ See [Android upload-key setup](docs/ANDROID_SIGNING.md) for the steps to create 
 
 The Android build targets Android 16 / API 36 for new Google Play submissions under the current requirement.
 
+## Privacy policy and GitHub Pages
+
+The public DateBrew privacy policy is published from `public-pages/privacy-policy/index.html`.
+
+Expected public URL:
+
+```text
+https://nealaringale.github.io/Date-Brew/privacy-policy/
+```
+
+The GitHub Actions workflow at `.github/workflows/github-pages.yml` deploys the policy whenever its source changes. For the first deployment, open **Repository Settings → Pages → Build and deployment → Source** and select **GitHub Actions**. Then check the `Publish DateBrew Privacy Policy to GitHub Pages` workflow in the Actions tab and wait for a successful deployment.
+
+Use the public URL above in the Google Play Console Privacy Policy field only after the Pages deployment succeeds and the URL opens publicly in a private/incognito browser.
+
+The policy describes the current sample-data preview. It must be updated before real accounts, uploads, messaging, location features, analytics, ads or other data processing are enabled. The Play Store listing's **App support** email must be configured and monitored because the policy directs privacy enquiries there.
+
 ## Important: not yet a public dating service
 
 The people shown in the app are sample profiles. Likes, matches, and messages are local demo state and do not reach another person. The current project has no production authentication, database, profile uploads, real-time messaging, report/moderation service, or verified age process.
