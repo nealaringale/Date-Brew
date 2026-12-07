@@ -280,6 +280,11 @@ export default function HomePage() {
     if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
   }, []);
 
+  useEffect(() => {
+    setSwipeIndex(0);
+    setLastSwipeIndex(null);
+  }, [city, filter, query]);
+
   const ageConfirmed = useSyncExternalStore(
     subscribeToAgeConfirmation,
     getAgeConfirmationSnapshot,

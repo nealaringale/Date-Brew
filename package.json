@@ -1,6 +1,6 @@
 {
   "name": "datebrew",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "private": true,
   "description": "DateBrew — a city-first dating discovery app preview for Pune and Nashik.",
   "scripts": {
