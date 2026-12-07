@@ -128,7 +128,7 @@ type IconName =
   | "compass" | "heart" | "users" | "message" | "search" | "sparkles"
   | "pin" | "chevron" | "close" | "send" | "coffee" | "check"
   | "verified" | "clock" | "arrow" | "sliders" | "smile" | "shield"
-  | "flame" | "plus" | "back";
+  | "flame" | "plus" | "back" | "star" | "undo";
 
 function Icon({ name, size = 18, className = "" }: { name: IconName; size?: number; className?: string }) {
   const paths: Record<IconName, string> = {
@@ -152,7 +152,9 @@ function Icon({ name, size = 18, className = "" }: { name: IconName; size?: numb
     shield: "M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Zm-3-11 2 2 4-4",
     flame: "M8.5 14.5A4.5 4.5 0 0 0 13 19a4 4 0 0 0 4-4c0-2-1-3.5-2.5-5.5-.5 2-1.5 2.5-2 3C12 8 9 5 9 5c.5 4-4 6-4 10a7 7 0 0 0 7 7",
     plus: "M12 5v14m-7-7h14",
-    back: "m15 18-6-6 6-6M9 12h12"
+    back: "m15 18-6-6 6-6M9 12h12",
+    star: "m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z",
+    undo: "M3 7v6h6M3.5 13A9 9 0 1 0 6 6.5L3 13"
   };
 
   return (
@@ -258,6 +260,8 @@ export default function HomePage() {
   const [draft, setDraft] = useState("");
   const [chatMessages, setChatMessages] = useState<Record<string, string[]>>({});
   const [blockedIds, setBlockedIds] = useState<string[]>([]);
+  const [swipeIndex, setSwipeIndex] = useState(0);
+  const [lastSwipeIndex, setLastSwipeIndex] = useState<number | null>(null);
   const ageConfirmed = useSyncExternalStore(
     subscribeToAgeConfirmation,
     getAgeConfirmationSnapshot,
@@ -321,9 +325,21 @@ export default function HomePage() {
     window.setTimeout(() => setNotice(""), 3200);
   }
 
+  function advanceSwipe() {
+    setLastSwipeIndex(swipeIndex);
+    setSwipeIndex((current) => current + 1);
+  }
+
+  function undoSwipe() {
+    if (lastSwipeIndex === null) return;
+    setSwipeIndex(lastSwipeIndex);
+    setLastSwipeIndex(null);
+  }
+
   function likeProfile(profile: Profile, superLike = false) {
     setLikedIds((current) => current.includes(profile.id) ? current : [...current, profile.id]);
     setSelectedProfile(null);
+    if (activeView === "discover") advanceSwipe();
     if (profile.wouldMatch) {
       setMatchedIds((current) => current.includes(profile.id) ? current : [...current, profile.id]);
       showNotice(`It's a match with ${profile.name}! Say hello ✨`);
@@ -442,17 +458,34 @@ export default function HomePage() {
                 <span>Preview build: these are sample profiles, not real DateBrew members.</span>
               </div>
               {visibleProfiles.length > 0 ? (
-                <div className="profiles-grid">
-                  {visibleProfiles.map((profile) => (
-                    <ProfileCard
-                      key={profile.id}
-                      profile={profile}
-                      onOpen={() => setSelectedProfile(profile)}
-                      onLike={(event) => { event.stopPropagation(); likeProfile(profile); }}
-                      onPass={(event) => { event.stopPropagation(); showNotice("No worries. We'll show you someone new."); }}
-                      liked={likedIds.includes(profile.id)}
-                    />
-                  ))}
+                <div className="swipe-discovery">
+                  <div className="swipe-card-count"><span>YOUR DAILY DISCOVERY</span><strong>{Math.min(swipeIndex + 1, visibleProfiles.length)} <i>/</i> {visibleProfiles.length}</strong></div>
+                  <div className="swipe-card-stack">
+                    {visibleProfiles.length > 1 && <div className="swipe-card-back" /> }
+                    {(() => {
+                      const profile = visibleProfiles[swipeIndex % visibleProfiles.length];
+                      return (
+                        <article className="swipe-profile-card" key={profile.id}>
+                          <button className="swipe-photo" onClick={() => setSelectedProfile(profile)} aria-label={"Open " + profile.name + "'s profile"}>
+                            <span className="swipe-photo-image" style={{ backgroundImage: "url(" + profile.image + ")" }} />
+                            <span className="swipe-photo-gradient" />
+                            <span className="swipe-top-pills"><span className="swipe-brand-pill"><Icon name="coffee" size={12}/> DATEBREW</span>{profile.verified && <span className="verified-pill"><Icon name="verified" size={12}/> Verified</span>}</span>
+                            <span className="swipe-online">{profile.online ? "● Online now" : "♡ Open to meeting"}</span>
+                            <span className="swipe-profile-copy"><strong>{profile.name}, {profile.age}</strong><span>{profile.role}</span><small><Icon name="pin" size={13}/> {profile.distance} · {profile.city}</small></span>
+                            <span className="swipe-open-hint">Tap to view profile <Icon name="arrow" size={12}/></span>
+                          </button>
+                          <div className="swipe-card-footer"><div className="swipe-interests">{profile.tags.map((tag) => <span key={tag}>{tag}</span>)}</div><p>{profile.bio}</p></div>
+                        </article>
+                      );
+                    })()}
+                  </div>
+                  <div className="swipe-actions">
+                    <button className="swipe-action undo" onClick={undoSwipe} disabled={lastSwipeIndex === null} aria-label="Undo last swipe"><Icon name="undo" size={19}/></button>
+                    <button className="swipe-action pass" onClick={() => { advanceSwipe(); showNotice("Passed. Someone new is up next."); }} aria-label="Pass"><Icon name="close" size={23}/></button>
+                    <button className="swipe-action super" onClick={() => likeProfile(visibleProfiles[swipeIndex % visibleProfiles.length], true)} aria-label="Super like"><Icon name="star" size={20}/></button>
+                    <button className="swipe-action like" onClick={() => likeProfile(visibleProfiles[swipeIndex % visibleProfiles.length])} aria-label="Like"><Icon name="heart" size={23}/></button>
+                  </div>
+                  <p className="swipe-caption">A thoughtful hello can be the start of something lovely.</p>
                 </div>
               ) : (
                 <EmptyState icon="search" title="No profiles found" copy={`Try changing your search or switching to ${city === "Pune" ? "Nashik" : "Pune"}.`} action="Clear search" onAction={() => setQuery("")} />
