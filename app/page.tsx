@@ -280,10 +280,6 @@ export default function HomePage() {
     if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
   }, []);
 
-  useEffect(() => {
-    setSwipeIndex(0);
-    setLastSwipeIndex(null);
-  }, [city, filter, query]);
 
   const ageConfirmed = useSyncExternalStore(
     subscribeToAgeConfirmation,
@@ -357,7 +353,7 @@ export default function HomePage() {
     }, 3200);
   }
 
-  function advanceSwipe() {
+  function resetDiscoveryPosition() {\n    setSwipeIndex(0);\n    setLastSwipeIndex(null);\n  }\n\n  function advanceSwipe() {
     setLastSwipeIndex(swipeIndex);
     setSwipeIndex((current) => current + 1);
   }
@@ -434,7 +430,7 @@ export default function HomePage() {
           <div className="location-picker">
             <span className="location-icon"><Icon name="pin" size={16} /></span>
             <span className="location-label">Discovering in</span>
-            <select aria-label="Choose city" value={city} onChange={(event) => setCity(event.target.value as City)}>
+            <select aria-label="Choose city" value={city} onChange={(event) => { setCity(event.target.value as City); resetDiscoveryPosition(); }}>
               <option value="Pune">Pune</option>
               <option value="Nashik">Nashik</option>
             </select>
@@ -467,7 +463,7 @@ export default function HomePage() {
               <div className="discover-toolbar">
                 <div className="filter-tabs" role="tablist" aria-label="Profile filters">
                   {(["For you", "Nearby", "New here"] as Filter[]).map((item) => (
-                    <button key={item} role="tab" aria-selected={filter === item} className={filter === item ? "selected" : ""} onClick={() => setFilter(item)}>
+                    <button key={item} role="tab" aria-selected={filter === item} className={filter === item ? "selected" : ""} onClick={() => { setFilter(item); resetDiscoveryPosition(); }}>
                       {item === "For you" && <Icon name="sparkles" size={14} />}
                       {item === "Nearby" && <Icon name="pin" size={14} />}
                       {item === "New here" && <Icon name="flame" size={14} />}
@@ -477,13 +473,13 @@ export default function HomePage() {
                 </div>
                 <label className="search-box">
                   <Icon name="search" size={17} />
-                  <input ref={searchInputRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search interests..." aria-label="Search profiles" />
+                  <input ref={searchInputRef} value={query} onChange={(event) => { setQuery(event.target.value); resetDiscoveryPosition(); }} placeholder="Search interests..." aria-label="Search profiles" />
                   <span className="search-shortcut">⌘ K</span>
                 </label>
               </div>
               <div className="results-line">
                 <span><strong>{visibleProfiles.length}</strong> preview profiles in {city}</span>
-                <button onClick={() => { setQuery(""); setFilter("For you"); }} className="reset-filters"><Icon name="sliders" size={14} /> Reset filters</button>
+                <button onClick={() => { setQuery(""); setFilter("For you"); resetDiscoveryPosition(); }} className="reset-filters"><Icon name="sliders" size={14} /> Reset filters</button>
               </div>
               <div className="demo-disclaimer">
                 <Icon name="shield" size={13} />
