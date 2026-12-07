@@ -353,7 +353,12 @@ export default function HomePage() {
     }, 3200);
   }
 
-  function resetDiscoveryPosition() {\n    setSwipeIndex(0);\n    setLastSwipeIndex(null);\n  }\n\n  function advanceSwipe() {
+  function resetDiscoveryPosition() {
+    setSwipeIndex(0);
+    setLastSwipeIndex(null);
+  }
+
+  function advanceSwipe() {
     setLastSwipeIndex(swipeIndex);
     setSwipeIndex((current) => current + 1);
   }
