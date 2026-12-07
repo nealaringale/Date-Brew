@@ -69,13 +69,46 @@ jobs:
           npx cap sync android
           node scripts/prepare-android.mjs
 
-      - name: Check whether Play signing secrets are configured
+      - name: Create one-time upload key if repository secrets are not configured
         shell: bash
         run: |
           if [[ -n "$DATEBREW_UPLOAD_KEYSTORE_BASE64" && -n "$DATEBREW_KEYSTORE_PASSWORD" && -n "$DATEBREW_KEY_ALIAS" && -n "$DATEBREW_KEY_PASSWORD" ]]; then
+            echo "Using configured DateBrew upload-key secrets."
             echo "DATEBREW_SIGNING_ENABLED=true" >> "$GITHUB_ENV"
           else
-            echo "DATEBREW_SIGNING_ENABLED=false" >> "$GITHUB_ENV"
+            echo "Generating a dedicated DateBrew upload key for this first signed build."
+            STORE_PASS="$(openssl rand -hex 24)"
+            KEY_PASS="$(openssl rand -hex 24)"
+            KEY_ALIAS="datebrew-upload"
+            mkdir -p signing-backup
+            keytool -genkeypair -noprompt -v               -keystore signing-backup/datebrew-upload.jks               -storetype JKS               -storepass "$STORE_PASS"               -keypass "$KEY_PASS"               -alias "$KEY_ALIAS"               -keyalg RSA -keysize 2048 -validity 10000               -dname "CN=DateBrew Upload, OU=Mobile, O=DateBrew, L=Pune, ST=Maharashtra, C=IN"
+            KEY_B64="$(base64 -w 0 signing-backup/datebrew-upload.jks)"
+            {
+              echo "DATEBREW_UPLOAD_KEYSTORE_BASE64=$KEY_B64"
+              echo "DATEBREW_KEYSTORE_PASSWORD=$STORE_PASS"
+              echo "DATEBREW_KEY_ALIAS=$KEY_ALIAS"
+              echo "DATEBREW_KEY_PASSWORD=$KEY_PASS"
+              echo "DATEBREW_SIGNING_ENABLED=true"
+            } >> "$GITHUB_ENV"
+            cat > signing-backup/KEEP-PRIVATE.txt <<EOF
+          DateBrew Android upload-key backup
+          Package: com.nealaringale.datebrew
+          Alias: $KEY_ALIAS
+          Keystore password: $STORE_PASS
+          Key password: $KEY_PASS
+
+          IMPORTANT:
+          - Keep this file and datebrew-upload.jks private and backed up in at least two secure places.
+          - Never commit either file to GitHub or share them publicly.
+          - This exact key is required for future app updates if you use this upload key.
+          - Configure GitHub Actions secrets before the next release:
+            DATEBREW_UPLOAD_KEYSTORE_BASE64 (base64 of the JKS file)
+            DATEBREW_KEYSTORE_PASSWORD
+            DATEBREW_KEY_ALIAS
+            DATEBREW_KEY_PASSWORD
+          EOF
+            chmod 600 signing-backup/datebrew-upload.jks signing-backup/KEEP-PRIVATE.txt
+            (cd signing-backup && zip -q datebrew-signing-backup.zip datebrew-upload.jks KEEP-PRIVATE.txt)
           fi
 
       - name: Build debug APK
@@ -96,9 +129,10 @@ jobs:
       - name: Upload Android artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: datebrew-android-${{ github.run_number }}
+          name: datebrew-play-release-${{ github.run_number }}
           path: |
             android/app/build/outputs/apk/debug/app-debug.apk
             android/app/build/outputs/bundle/release/app-release.aab
-          if-no-files-found: warn
-          retention-days: 14
+            signing-backup/datebrew-signing-backup.zip
+          if-no-files-found: error
+          retention-days: 90
