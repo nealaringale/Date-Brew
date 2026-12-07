@@ -380,3 +380,71 @@ h1 { margin: 11px 0 8px; color: #27342c; font-family: Georgia, "Times New Roman"
 @media (max-width: 600px) {
   .footer-links { gap: 12px; }
 }
+
+
+/* DateBrew swipe-first discovery experience */
+.swipe-discovery {
+  width: min(100%, 470px);
+  margin: 8px auto 0;
+  padding: 0 0 12px;
+}
+.swipe-card-count {
+  display: flex; justify-content: space-between; align-items: center;
+  margin: 0 4px 12px; color: #92998f; font-size: 9px; letter-spacing: 1.2px; font-weight: 800;
+}
+.swipe-card-count strong { color: #667368; font-size: 11px; letter-spacing: 0; }
+.swipe-card-count i { color: #b3b9b0; font-style: normal; font-weight: 500; }
+.swipe-card-stack { position: relative; width: 100%; }
+.swipe-card-back {
+  position: absolute; inset: 8px -7px -8px 7px; border: 1px solid #e7e4dc;
+  border-radius: 22px; background: #eeeae1; transform: rotate(1.7deg);
+}
+.swipe-profile-card {
+  position: relative; z-index: 1; overflow: hidden; border: 1px solid #e8e4da;
+  border-radius: 22px; background: #fffefa; box-shadow: 0 15px 45px rgba(32,43,37,.12);
+}
+.swipe-photo {
+  position: relative; display: block; width: 100%; height: clamp(340px, 48vw, 500px);
+  overflow: hidden; padding: 0; border: 0; background: #d9d5cc; text-align: left;
+}
+.swipe-photo-image { position: absolute; inset: 0; background-size: cover; background-position: center 30%; transition: transform .5s ease; }
+.swipe-photo:hover .swipe-photo-image { transform: scale(1.025); }
+.swipe-photo-gradient { position: absolute; inset: 25% 0 0; background: linear-gradient(180deg, transparent 0%, rgba(18,27,21,.08) 35%, rgba(14,23,18,.82) 100%); }
+.swipe-top-pills { position: absolute; top: 15px; left: 15px; right: 15px; display: flex; justify-content: space-between; align-items: center; }
+.swipe-brand-pill { display: inline-flex; align-items: center; gap: 5px; padding: 7px 9px; border: 1px solid rgba(255,255,255,.32); border-radius: 30px; color: white; background: rgba(30,46,36,.32); backdrop-filter: blur(10px); font-size: 8px; font-weight: 850; letter-spacing: 1px; }
+.swipe-online { position: absolute; top: 62px; left: 17px; color: rgba(255,255,255,.9); font-size: 9px; text-shadow: 0 1px 5px rgba(0,0,0,.35); }
+.swipe-profile-copy { position: absolute; left: 21px; right: 20px; bottom: 22px; display: grid; gap: 5px; color: white; }
+.swipe-profile-copy strong { font-family: Georgia,serif; font-size: clamp(31px, 6vw, 42px); font-weight: 500; letter-spacing: -.8px; }
+.swipe-profile-copy > span { color: rgba(255,255,255,.91); font-size: 12px; }
+.swipe-profile-copy small { display: flex; align-items: center; gap: 4px; margin-top: 5px; color: rgba(255,255,255,.78); font-size: 10px; }
+.swipe-open-hint { position: absolute; right: 17px; bottom: 22px; display: flex; align-items: center; gap: 4px; color: rgba(255,255,255,.8); font-size: 8px; }
+.swipe-card-footer { padding: 15px 17px 17px; }
+.swipe-interests { display: flex; flex-wrap: wrap; gap: 6px; }
+.swipe-interests span { padding: 6px 9px; border-radius: 30px; color: #647368; background: #f0f3ed; font-size: 9px; font-weight: 650; }
+.swipe-card-footer p { margin: 11px 1px 0; color: #778178; font-size: 10px; line-height: 1.65; }
+.swipe-actions { display: flex; justify-content: center; align-items: center; gap: clamp(11px, 3vw, 19px); margin: 19px 0 11px; }
+.swipe-action {
+  width: 49px; height: 49px; display: grid; place-items: center; border: 1px solid #e7e4dc;
+  border-radius: 50%; background: #fffefa; box-shadow: 0 5px 15px rgba(32,43,37,.07); transition: transform .16s ease, box-shadow .16s ease;
+}
+.swipe-action:hover:not(:disabled) { transform: translateY(-3px) scale(1.04); box-shadow: 0 9px 20px rgba(32,43,37,.12); }
+.swipe-action:disabled { opacity: .35; cursor: not-allowed; }
+.swipe-action.undo { width: 40px; height: 40px; color: #b39a66; }
+.swipe-action.pass { color: #929992; }
+.swipe-action.super { color: #6e8db9; }
+.swipe-action.like { width: 59px; height: 59px; border-color: #f1d2c9; color: white; background: var(--coral); box-shadow: 0 7px 19px rgba(233,120,98,.26); }
+.swipe-action.like svg { fill: rgba(255,255,255,.18); }
+.swipe-caption { margin: 0; color: #a0a69d; font-size: 9px; text-align: center; }
+@media (max-width: 600px) {
+  .page-content { padding-top: 20px; }
+  .welcome-row { margin-bottom: 20px; }
+  .welcome-row h1 { max-width: 340px; font-size: 29px; }
+  .daily-prompt { display: none; }
+  .discover-toolbar { flex-wrap: wrap; gap: 10px; }
+  .filter-tabs { width: 100%; justify-content: space-between; }
+  .search-box { width: 100%; }
+  .swipe-discovery { margin-top: 5px; padding-bottom: 15px; }
+  .swipe-photo { height: min(57vh, 480px); min-height: 330px; }
+  .swipe-profile-card { border-radius: 19px; }
+  .swipe-actions { margin-top: 17px; }
+}
