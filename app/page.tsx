@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore, type MouseEvent } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
 
 type View = "discover" | "likes" | "matches" | "messages";
 type City = "Pune" | "Nashik";
@@ -256,12 +256,30 @@ export default function HomePage() {
   const [matchedIds, setMatchedIds] = useState<string[]>([]);
   const [selectedProfile, setSelectedProfile] = useState<Profile | null>(null);
   const [notice, setNotice] = useState("");
+  const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [chatMessages, setChatMessages] = useState<Record<string, string[]>>({});
   const [blockedIds, setBlockedIds] = useState<string[]>([]);
   const [swipeIndex, setSwipeIndex] = useState(0);
   const [lastSwipeIndex, setLastSwipeIndex] = useState<number | null>(null);
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        searchInputRef.current?.focus();
+      }
+      if (event.key === "Escape") setSelectedProfile(null);
+    };
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, []);
+
+  useEffect(() => () => {
+    if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
+  }, []);
+
   const ageConfirmed = useSyncExternalStore(
     subscribeToAgeConfirmation,
     getAgeConfirmationSnapshot,
@@ -311,7 +329,12 @@ export default function HomePage() {
       const cityMatch = profile.city === city && !blockedIds.includes(profile.id);
       const searchText = `${profile.name} ${profile.role} ${profile.tags.join(" ")}`.toLowerCase();
       const searchMatch = searchText.includes(query.toLowerCase().trim());
-      const filterMatch = filter !== "New here" || ["aanya", "riya", "tara"].includes(profile.id);
+      const distanceKm = Number.parseFloat(profile.distance);
+      const filterMatch = filter === "Nearby"
+        ? Number.isFinite(distanceKm) && distanceKm <= 5
+        : filter === "New here"
+          ? ["aanya", "riya", "tara"].includes(profile.id)
+          : true;
       return cityMatch && searchMatch && filterMatch;
     });
   }, [blockedIds, city, filter, query]);
@@ -321,8 +344,12 @@ export default function HomePage() {
   const activeChat = matchedProfiles.find((profile) => profile.id === selectedChatId) ?? null;
 
   function showNotice(message: string) {
+    if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
     setNotice(message);
-    window.setTimeout(() => setNotice(""), 3200);
+    noticeTimerRef.current = window.setTimeout(() => {
+      setNotice("");
+      noticeTimerRef.current = null;
+    }, 3200);
   }
 
   function advanceSwipe() {
@@ -445,7 +472,7 @@ export default function HomePage() {
                 </div>
                 <label className="search-box">
                   <Icon name="search" size={17} />
-                  <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search interests..." aria-label="Search profiles" />
+                  <input ref={searchInputRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search interests..." aria-label="Search profiles" />
                   <span className="search-shortcut">⌘ K</span>
                 </label>
               </div>

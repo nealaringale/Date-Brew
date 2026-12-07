@@ -33,4 +33,4 @@ Never add the JKS file, passwords, or Base64 key to a commit, issue, or chat.
 
 Open Actions → DateBrew Android builds → Run workflow. The workflow will produce a debug APK and, when all four secrets exist, a signed release AAB.
 
-The package name is `com.nealaringale.datebrew`. Confirm it before first Play upload; changing the package name later means creating a different Play app.
+The package name is `com.meridian.datebrew`. Confirm it before first Play upload; changing the package name later means creating a different Play app.

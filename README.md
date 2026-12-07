@@ -47,7 +47,7 @@ npx cap open android
 
 Open the generated `android/` folder in Android Studio to run the app on a device or emulator.
 
-The package ID is `com.meridian.datebrew`. Keep this exact ID for every future Android release.
+The Play Store package ID is `com.meridian.datebrew`. The Android build script enforces it in Gradle `namespace` and `applicationId`, and CI inspects the compiled AAB manifest before uploading the build artifact. Keep this exact ID for every future Android release.
 
 ## Android GitHub Actions build
 

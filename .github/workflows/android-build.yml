@@ -69,6 +69,12 @@ jobs:
           npx cap sync android
           node scripts/prepare-android.mjs
 
+      - name: Assert Android application ID
+        run: |
+          grep -Eq 'namespace[[:space:]]+[\"'\'' ]*com.meridian.datebrew' android/app/build.gradle
+          grep -Eq 'applicationId[[:space:]]+[\"'\'' ]*com.meridian.datebrew' android/app/build.gradle
+          echo 'Gradle namespace and applicationId are com.meridian.datebrew.'
+
       - name: Create one-time upload key if repository secrets are not configured
         shell: bash
         run: |
@@ -92,7 +98,7 @@ jobs:
             } >> "$GITHUB_ENV"
             cat > signing-backup/KEEP-PRIVATE.txt <<EOF
           DateBrew Android upload-key backup
-          Package: com.nealaringale.datebrew
+          Package: com.meridian.datebrew
           Alias: $KEY_ALIAS
           Keystore password: $STORE_PASS
           Key password: $KEY_PASS
@@ -125,6 +131,26 @@ jobs:
         if: env.DATEBREW_SIGNING_ENABLED == 'true'
         working-directory: android
         run: ./gradlew bundleRelease
+
+      - name: Verify package ID inside the release AAB
+        if: env.DATEBREW_SIGNING_ENABLED == 'true'
+        shell: bash
+        run: |
+          AAB='android/app/build/outputs/bundle/release/app-release.aab'
+          test -s "$AAB"
+          curl -fsSL https://dl.google.com/dl/android/maven2/com/android/tools/build/bundletool/maven-metadata.xml -o /tmp/bundletool-metadata.xml
+          BUNDLETOOL_VERSION="$(python3 -c 'import xml.etree.ElementTree as E; r=E.parse("/tmp/bundletool-metadata.xml").getroot(); n={"m":"http://maven.apache.org/POM/4.0.0"}; print(r.findtext("m:versioning/m:release", namespaces=n) or r.findtext("m:versioning/m:latest", namespaces=n))')"
+          test -n "$BUNDLETOOL_VERSION"
+          curl -fsSL "https://dl.google.com/dl/android/maven2/com/android/tools/build/bundletool/$BUNDLETOOL_VERSION/bundletool-$BUNDLETOOL_VERSION.jar" -o /tmp/bundletool.jar
+          java -jar /tmp/bundletool.jar dump manifest --bundle="$AAB" --module=base > /tmp/datebrew-aab-manifest.xml
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          actual = ET.parse('/tmp/datebrew-aab-manifest.xml').getroot().attrib.get('package')
+          expected = 'com.meridian.datebrew'
+          print('Compiled AAB package ID:', actual)
+          if actual != expected:
+              raise SystemExit('Wrong package ID; expected ' + expected + ', got ' + str(actual))
+          PY
 
       - name: Upload Android artifacts
         uses: actions/upload-artifact@v4
