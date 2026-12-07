@@ -136,12 +136,13 @@ jobs:
         if: env.DATEBREW_SIGNING_ENABLED == 'true'
         shell: bash
         run: |
+          set -euo pipefail
           AAB='android/app/build/outputs/bundle/release/app-release.aab'
           test -s "$AAB"
-          curl -fsSL https://dl.google.com/dl/android/maven2/com/android/tools/build/bundletool/maven-metadata.xml -o /tmp/bundletool-metadata.xml
-          BUNDLETOOL_VERSION="$(python3 -c 'import xml.etree.ElementTree as E; r=E.parse("/tmp/bundletool-metadata.xml").getroot(); n={"m":"http://maven.apache.org/POM/4.0.0"}; print(r.findtext("m:versioning/m:release", namespaces=n) or r.findtext("m:versioning/m:latest", namespaces=n))')"
-          test -n "$BUNDLETOOL_VERSION"
-          curl -fsSL "https://dl.google.com/dl/android/maven2/com/android/tools/build/bundletool/$BUNDLETOOL_VERSION/bundletool-$BUNDLETOOL_VERSION.jar" -o /tmp/bundletool.jar
+          BUNDLETOOL_VERSION='1.18.3'
+          BUNDLETOOL_SHA256='a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29'
+          curl -fL --retry 3 "https://github.com/google/bundletool/releases/download/${BUNDLETOOL_VERSION}/bundletool-all-${BUNDLETOOL_VERSION}.jar" -o /tmp/bundletool.jar
+          echo "$BUNDLETOOL_SHA256  /tmp/bundletool.jar" | sha256sum --check --status
           java -jar /tmp/bundletool.jar dump manifest --bundle="$AAB" --module=base > /tmp/datebrew-aab-manifest.xml
           python3 - <<'PY'
           import xml.etree.ElementTree as ET
@@ -151,7 +152,6 @@ jobs:
           if actual != expected:
               raise SystemExit('Wrong package ID; expected ' + expected + ', got ' + str(actual))
           PY
-
       - name: Upload Android artifacts
         uses: actions/upload-artifact@v4
         with:
